@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPP Digital Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-slate-100 text-slate-800">
+
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur border-b border-slate-200/80 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="./" onclick="setAdminMode(false); return false;" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          TPP
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">TPP Digital Workspace</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">ศูนย์รวมระบบงานออนไลน์ บริษัท ไทยบรรจุภัณฑ์และการพิมพ์ จำกัด (มหาชน)</p>
+        </div>
+      </a>
+
+      <div id="headerActions" class="flex items-center gap-2"></div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    <div id="noticeBox" class="hidden mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm"></div>
+
+    <!-- หน้าหลัก: แสดงการ์ดระบบงาน -->
+    <section id="portalView">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">เลือกระบบที่ต้องการใช้งาน</h2>
+          <p class="text-sm text-slate-500">คลิกที่ไอคอนเพื่อเข้าสู่ระบบงานออนไลน์ของบริษัท</p>
+        </div>
+        <input type="text" id="searchInput" oninput="renderPortal()" placeholder="ค้นหาระบบงาน..."
+               class="w-full sm:w-64 px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <div id="appGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- หน้า Admin: จัดการลิงก์และ Export apps.json -->
+    <section id="adminView" class="hidden space-y-6">
+      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-amber-900">
+          <strong>โหมดแก้ไขบน GitHub Pages:</strong> การแก้ไขจะแสดงตัวอย่างบนเครื่องนี้ทันที หากต้องการให้พนักงานทุกคนเห็น ให้กดปุ่ม <strong>ดาวน์โหลด apps.json</strong> แล้วนำไปอัปโหลดทับใน GitHub Repository
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button onclick="downloadJson()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-xs">
+            ดาวน์โหลด apps.json
+          </button>
+          <button onclick="resetToServerJson()" class="px-3 py-2 rounded-xl border border-amber-300 bg-white hover:bg-amber-100 text-amber-800 text-xs font-medium">
+            รีเซ็ตตาม GitHub
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- ฟอร์มเพิ่ม/แก้ไข -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
+          <h2 id="formTitle" class="font-bold text-slate-900 text-base mb-4">เพิ่มลิงก์ระบบงานใหม่</h2>
+          <form onsubmit="saveApp(event)" class="space-y-3.5">
+            <input type="hidden" id="editId" value="">
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อระบบ / โปรเจกต์ *</label>
+              <input type="text" id="editName" required placeholder="เช่น TPP Meeting Room"
+                     class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">คำอธิบายสั้นๆ</label>
+              <input type="text" id="editDesc" placeholder="เช่น ระบบจองห้องประชุมออนไลน์"
+                     class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ลิงก์ URL *</label>
+              <input type="url" id="editUrl" required placeholder="https://tpp-pack.github.io/tpp-meet/"
+                     class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">ไอคอนสำเร็จรูป</label>
+                <select id="editIcon" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">สีพื้นหลังไอคอน</label>
+                <input type="color" id="editColor" value="#2563eb"
+                       class="w-full h-[38px] p-1 rounded-xl border border-slate-200 bg-white cursor-pointer">
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-slate-600 pt-1 cursor-pointer">
+              <input type="checkbox" id="editNewTab" class="rounded border-slate-300">
+              เปิดในแท็บใหม่ (New Tab)
+            </label>
+
+            <div class="pt-2 flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">
+                บันทึกข้อมูล
+              </button>
+              <button type="button" onclick="resetForm()" class="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm">
+                ล้างค่า
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- รายการลิงก์ที่มีอยู่ -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h2 id="adminCountTitle" class="font-bold text-slate-900 text-base mb-4">รายการระบบทั้งหมด</h2>
+          <div id="adminList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal ใส่รหัส PIN Admin -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl">
+      <h3 class="font-bold text-slate-900 text-base mb-1">เข้าสู่โหมด Admin</h3>
+      <p class="text-xs text-slate-500 mb-4">กรอกรหัส PIN เพื่อเพิ่มหรือแก้ไขลิงก์ระบบงาน</p>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <input type="password" id="pinInput" inputmode="numeric" required placeholder="รหัส PIN"
+               class="w-full px-3.5 py-2.5 text-center text-lg tracking-widest rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <p id="pinError" class="hidden text-xs text-rose-600 text-center">รหัสผ่าน Admin ไม่ถูกต้อง</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="closePinModal()" class="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600">
+            ยกเลิก
+          </button>
+          <button type="submit" class="flex-1 py-2 rounded-xl bg-blue-600 text-white text-xs font-medium hover:bg-blue-700">
+            เข้าสู่ระบบ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '1234'; // <-- เปลี่ยนรหัส PIN Admin ตรงนี้
+    const STORAGE_KEY = 'tpp_portal_draft_apps';
+
+    const FALLBACK_APPS = [
+      { id: 'app_messenger', name: 'TPP Messenger', desc: 'ระบบจัดตารางวิ่งงานและส่งเอกสาร', url: 'https://tpp-pack.github.io/tpp-messenger/', icon: 'truck', color: '#2563eb', new_tab: false },
+      { id: 'app_car', name: 'TPP Car Booking', desc: 'ระบบจองรถยนต์ส่วนกลางออนไลน์', url: 'https://tpp-pack.github.io/tpp-car/', icon: 'car', color: '#d97706', new_tab: false },
+      { id: 'app_meet', name: 'TPP Meeting Room', desc: 'ระบบจองห้องประชุม (6 ห้องประชุม)', url: 'https://tpp-pack.github.io/tpp-meet/', icon: 'calendar', color: '#059669', new_tab: false }
+    ];
+
+    const ICONS = {
+      truck:    { label: 'ส่งเอกสาร / ขนส่ง', svg: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>' },
+      car:      { label: 'รถยนต์ / จองรถ', svg: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>' },
+      calendar: { label: 'ห้องประชุม / ปฏิทิน', svg: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>' },
+      wrench:   { label: 'แจ้งซ่อม / IT Support', svg: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' },
+      file:     { label: 'เอกสาร / แบบฟอร์ม', svg: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>' },
+      users:    { label: 'บุคคล / HR', svg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+      chart:    { label: 'รายงาน / Dashboard', svg: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>' },
+      package:  { label: 'คลังสินค้า / ผลิต', svg: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/>' },
+      globe:    { label: 'เว็บไซต์ / ระบบทั่วไป', svg: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>' }
+    };
+
+    let apps = [];
+    let isLoggedIn = sessionStorage.getItem('tpp_portal_auth') === '1';
+    let isAdminView = false;
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function renderIcon(key) {
+      if (String(key).startsWith('http')) {
+        return `<img src="${esc(key)}" alt="" class="w-8 h-8 object-contain rounded-lg">`;
+      }
+      const svg = (ICONS[key] || ICONS.globe).svg;
+      return `<svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
+    }
+
+    function showNotice(msg) {
+      const box = document.getElementById('noticeBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    async function init() {
+      const iconSelect = document.getElementById('editIcon');
+      iconSelect.innerHTML = Object.entries(ICONS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+
+      const draft = localStorage.getItem(STORAGE_KEY);
+      if (draft) {
+        try { apps = JSON.parse(draft); } catch (e) {}
+      }
+
+      if (!apps.length) {
+        try {
+          const res = await fetch('./apps.json?t=' + Date.now());
+          if (res.ok) apps = await res.json();
+        } catch (e) {}
+      }
+
+      if (!Array.isArray(apps) || !apps.length) {
+        apps = JSON.parse(JSON.stringify(FALLBACK_APPS));
+      }
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHeader();
+      document.getElementById('portalView').classList.toggle('hidden', isAdminView);
+      document.getElementById('adminView').classList.toggle('hidden', !isAdminView);
+      if (isAdminView) renderAdminList();
+      else renderPortal();
+    }
+
+    function renderHeader() {
+      const el = document.getElementById('headerActions');
+      if (isAdminView) {
+        el.innerHTML = `
+          <button onclick="setAdminMode(false)" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">กลับหน้าหลัก</button>
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100">ออกจาก Admin</button>
+        `;
+      } else if (isLoggedIn) {
+        el.innerHTML = `
+          <button onclick="setAdminMode(true)" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700">จัดการลิงก์ (Admin)</button>
+        `;
+      } else {
+        el.innerHTML = `
+          <button onclick="openPinModal()" title="ตั้งค่า / Admin" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        `;
+      }
+    }
+
+    function renderPortal() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const filtered = apps.filter(a => (a.name + ' ' + a.desc).toLowerCase().includes(q));
+      document.getElementById('appGrid').innerHTML = filtered.map(app => `
+        <a href="${esc(app.url)}" ${app.new_tab ? 'target="_blank" rel="noopener noreferrer"' : ''}
+           class="group bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-blue-300 transition-all flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform"
+               style="background-color: ${esc(app.color)};">
+            ${renderIcon(app.icon)}
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="font-bold text-slate-900 text-base group-hover:text-blue-600 transition truncate">${esc(app.name)}</h3>
+            <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${esc(app.desc)}</p>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-300 group-hover:text-blue-500 shrink-0 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </a>
+      `).join('');
+    }
+
+    function renderAdminList() {
+      document.getElementById('adminCountTitle').textContent = `รายการระบบทั้งหมด (${apps.length} รายการ)`;
+      document.getElementById('adminList').innerHTML = apps.map((app, idx) => `
+        <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-200/80 bg-slate-50/50">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${esc(app.color)};">
+            ${renderIcon(app.icon)}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-sm text-slate-900 truncate">${esc(app.name)}</div>
+            <div class="text-xs text-slate-500 truncate">${esc(app.url)}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveApp(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-200 bg-white text-xs disabled:opacity-30">↑</button>
+            <button onclick="moveApp(${idx}, 1)" ${idx === apps.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-200 bg-white text-xs disabled:opacity-30">↓</button>
+            <button onclick="editApp('${esc(app.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-medium">แก้ไข</button>
+            <button onclick="deleteApp('${esc(app.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-medium">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function persistDraft() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+      renderAll();
+    }
+
+    function saveApp(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const payload = {
+        id: id || ('app_' + Date.now()),
+        name: document.getElementById('editName').value.trim(),
+        desc: document.getElementById('editDesc').value.trim(),
+        url: document.getElementById('editUrl').value.trim(),
+        icon: document.getElementById('editIcon').value,
+        color: document.getElementById('editColor').value,
+        new_tab: document.getElementById('editNewTab').checked
+      };
+
+      if (id) {
+        apps = apps.map(a => a.id === id ? payload : a);
+        showNotice('อัปเดตข้อมูลเรียบร้อย (อย่าลืมกดดาวน์โหลด apps.json เพื่ออัปเดตบน GitHub)');
+      } else {
+        apps.push(payload);
+        showNotice('เพิ่มรายการเรียบร้อย (อย่าลืมกดดาวน์โหลด apps.json เพื่ออัปเดตบน GitHub)');
+      }
+      resetForm();
+      persistDraft();
+    }
+
+    function editApp(id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      document.getElementById('formTitle').textContent = 'แก้ไขลิงก์: ' + app.name;
+      document.getElementById('editId').value = app.id;
+      document.getElementById('editName').value = app.name;
+      document.getElementById('editDesc').value = app.desc;
+      document.getElementById('editUrl').value = app.url;
+      document.getElementById('editIcon').value = app.icon;
+      document.getElementById('editColor').value = app.color;
+      document.getElementById('editNewTab').checked = !!app.new_tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteApp(id) {
+      if (!confirm('ยืนยันลบลิงก์นี้?')) return;
+      apps = apps.filter(a => a.id !== id);
+      persistDraft();
+      showNotice('ลบรายการเรียบร้อย');
+    }
+
+    function moveApp(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= apps.length) return;
+      [apps[idx], apps[target]] = [apps[target], apps[idx]];
+      persistDraft();
+    }
+
+    function resetForm() {
+      document.getElementById('formTitle').textContent = 'เพิ่มลิงก์ระบบงานใหม่';
+      document.getElementById('editId').value = '';
+      document.getElementById('editName').value = '';
+      document.getElementById('editDesc').value = '';
+      document.getElementById('editUrl').value = '';
+      document.getElementById('editIcon').value = 'truck';
+      document.getElementById('editColor').value = '#2563eb';
+      document.getElementById('editNewTab').checked = false;
+    }
+
+    function downloadJson() {
+      const blob = new Blob([JSON.stringify(apps, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'apps.json';
+      a.click();
+    }
+
+    async function resetToServerJson() {
+      localStorage.removeItem(STORAGE_KEY);
+      apps = [];
+      await init();
+      showNotice('โหลดข้อมูลล่าสุดจากไฟล์ apps.json บน GitHub เรียบร้อย');
+    }
+
+    function openPinModal() {
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      if (document.getElementById('pinInput').value === ADMIN_PIN) {
+        isLoggedIn = true;
+        sessionStorage.setItem('tpp_portal_auth', '1');
+        closePinModal();
+        setAdminMode(true);
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+      }
+    }
+
+    function setAdminMode(flag) {
+      isAdminView = flag;
+      renderAll();
+    }
+
+    function logoutAdmin() {
+      isLoggedIn = false;
+      isAdminView = false;
+      sessionStorage.removeItem('tpp_portal_auth');
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>

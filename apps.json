@@ -1,0 +1,29 @@
+[
+  {
+    "id": "app_messenger",
+    "name": "TPP Messenger",
+    "desc": "ระบบจัดตารางวิ่งงานและส่งเอกสาร",
+    "url": "https://tpp-pack.github.io/tpp-messenger/",
+    "icon": "truck",
+    "color": "#2563eb",
+    "new_tab": false
+  },
+  {
+    "id": "app_car",
+    "name": "TPP Car Booking",
+    "desc": "ระบบจองรถยนต์ส่วนกลางออนไลน์",
+    "url": "https://tpp-pack.github.io/tpp-car/",
+    "icon": "car",
+    "color": "#d97706",
+    "new_tab": false
+  },
+  {
+    "id": "app_meet",
+    "name": "TPP Meeting Room",
+    "desc": "ระบบจองห้องประชุม (6 ห้องประชุม)",
+    "url": "https://tpp-pack.github.io/tpp-meet/",
+    "icon": "calendar",
+    "color": "#059669",
+    "new_tab": false
+  }
+]
